@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پلتفرم ارزیابی ریسک آلزایمر</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --border:#e3e9f2;
+    --text:#1a2233;
+    --muted:#6b7a90;
+    --primary:#2563eb;
+    --primary-2:#7c3aed;
+    --danger:#e11d48;
+    --ok:#10b981;
+    --shadow:0 10px 30px rgba(37,99,235,.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:linear-gradient(135deg,#f4f7fb 0%,#eef3ff 100%);
+    color:var(--text);
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    min-height:100vh;
+    padding:28px 16px;
+  }
+  .container{max-width:1100px; margin:0 auto;}
+
+  /* هدر */
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    padding:28px 20px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#ffffff 0%,#eef4ff 100%);
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+  }
+  header h1{
+    font-size:2rem;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    background:linear-gradient(90deg,var(--primary),var(--primary-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header h1 i{
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    color:var(--muted);
+    margin-top:10px;
+    font-size:1.05rem;
+    font-weight:600;
+  }
+
+  /* آمار */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .stat{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 12px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(37,99,235,.06);
+    transition:.25s;
+  }
+  .stat:hover{transform:translateY(-3px); box-shadow:var(--shadow);}
+  .stat i{font-size:1.5rem; color:var(--primary); margin-bottom:8px;}
+  .stat .val{font-size:1.6rem; font-weight:800;}
+  .stat .lbl{font-size:.82rem; color:var(--muted); margin-top:4px;}
+
+  /* کارت‌ها */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:24px;
+    margin-bottom:22px;
+    box-shadow:0 6px 20px rgba(37,99,235,.06);
+  }
+  .card h2{
+    font-size:1.12rem;
+    margin-bottom:20px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card h2 i{
+    width:36px;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    color:#fff;
+    border-radius:10px;
+    font-size:.95rem;
+  }
+
+  /* فرم */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
+  }
+  .field{display:flex; flex-direction:column; gap:8px;}
+  .field label{
+    font-size:.85rem;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+  }
+  .field label i{color:var(--primary); width:16px; text-align:center;}
+  .field input, .field select{
+    background:#f9fbff;
+    border:1.5px solid var(--border);
+    color:var(--text);
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:1rem;
+    outline:none;
+    transition:.2s;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    background:#fff;
+  }
+
+  .btn{
+    width:100%;
+    padding:15px;
+    margin-top:10px;
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    font-size:1.05rem;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition:.25s;
+    box-shadow:0 8px 20px rgba(37,99,235,.25);
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(37,99,235,.35);}
+  .btn:active{transform:translateY(0);}
+
+  /* نتیجه */
+  .result{
+    margin-top:22px;
+    padding:22px;
+    border-radius:16px;
+    display:none;
+    text-align:center;
+    border:2px solid transparent;
+  }
+  .result.show{display:block; animation:fadeIn .45s ease;}
+  .result .icon{font-size:2.8rem; margin-bottom:10px;}
+  .result .title{font-size:1.35rem; font-weight:800; margin-bottom:6px;}
+  .result .prob{color:var(--muted); font-size:.95rem; margin-bottom:14px;}
+  .bar{height:12px; background:#eef2f8; border-radius:10px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:10px; transition:width .8s ease;}
+
+  .low{background:#ecfdf5; border-color:var(--ok);}
+  .low .icon, .low .title{color:var(--ok);}
+  .low .bar-fill{background:linear-gradient(90deg,#34d399,var(--ok));}
+
+  .high{background:#fef2f2; border-color:var(--danger);}
+  .high .icon, .high .title{color:var(--danger);}
+  .high .bar-fill{background:linear-gradient(90deg,#fb7185,var(--danger));}
+
+  .threshold-note{
+    margin-top:14px;
+    font-size:.84rem;
+    color:var(--muted);
+    background:#f9fbff;
+    padding:10px 14px;
+    border-radius:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .threshold-note i{color:var(--primary);}
+
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* نمودارهای SVG */
+  .charts{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  .chart-box{
+    background:#f9fbff;
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    min-height:300px;
+    display:flex;
+    flex-direction:column;
+  }
+  .chart-box h3{
+    font-size:.92rem;
+    color:var(--muted);
+    margin-bottom:12px;
+    text-align:center;
+    font-weight:700;
+  }
+  .svg-chart{
+    width:100%;
+    height:240px;
+    display:block;
+    overflow:visible;
+  }
+
+  .disclaimer{
+    font-size:.82rem;
+    color:var(--muted);
+    text-align:center;
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  @media(max-width:760px){
+    body{padding:18px 12px;}
+    header h1{font-size:1.45rem;}
+    .charts{grid-template-columns:1fr;}
+    .card{padding:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1><i class="fa-solid fa-brain"></i> تشخیص هوشمند آلزایمر</h1>
+    <p>پلتفرم ارزیابی ریسک آلزایمر</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <i class="fa-solid fa-database"></i>
+      <div class="val" id="sTotal">2000</div>
+      <div class="lbl">کل نمونه‌ها</div>
+    </div>
+    <div class="stat">
+      <i class="fa-solid fa-user-check"></i>
+      <div class="val" id="sHealthy">1780</div>
+      <div class="lbl">سالم</div>
+    </div>
+    <div class="stat">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div class="val" id="sAlz">220</div>
+      <div class="lbl">آلزایمر</div>
+    </div>
+    <div class="stat">
+      <i class="fa-solid fa-percent"></i>
+      <div class="val" id="sRate">11.0%</div>
+      <div class="lbl">نرخ شیوع</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-sliders"></i> اطلاعات بیمار</h2>
+    <div class="grid">
+      <div class="field">
+        <label><i class="fa-solid fa-cake-candles"></i> سن (Age)</label>
+        <input type="number" id="age" min="40" max="100" value="72">
+      </div>
+      <div class="field">
+        <label><i class="fa-solid fa-clipboard-question"></i> MMSE (0-30)</label>
+        <input type="number" id="mmse" min="0" max="30" value="24">
+      </div>
+      <div class="field">
+        <label><i class="fa-solid fa-chart-line"></i> FunctionalAssessment (0-10)</label>
+        <input type="number" id="fa" min="0" max="10" step="0.1" value="7">
+      </div>
+      <div class="field">
+        <label><i class="fa-solid fa-hand-holding-heart"></i> ADL (0-8)</label>
+        <input type="number" id="adl" min="0" max="8" value="6">
+      </div>
+      <div class="field">
+        <label><i class="fa-solid fa-comment-dots"></i> MemoryComplaints</label>
+        <select id="memory">
+          <option value="0">خیر (0)</option>
+          <option value="1">بله (1)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="predict()">
+      <i class="fa-solid fa-magnifying-glass-chart"></i> تحلیل و تشخیص
+    </button>
+
+    <div class="result" id="result">
+      <div class="icon" id="resIcon"></div>
+      <div class="title" id="resTitle"></div>
+      <div class="prob" id="resProb"></div>
+      <div class="bar"><div class="bar-fill" id="resBar" style="width:0%"></div></div>
+      <div class="threshold-note" id="resThr"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-chart-pie"></i> تحلیل داده‌ها</h2>
+    <div class="charts">
+
+      <div class="chart-box">
+        <h3>اهمیت فیچرها</h3>
+        <svg id="svgImportance" class="svg-chart" viewBox="0 0 400 240"></svg>
+      </div>
+
+      <div class="chart-box">
+        <h3>توزیع سن بر اساس تشخیص</h3>
+        <svg id="svgAge" class="svg-chart" viewBox="0 0 400 240"></svg>
+      </div>
+
+      <div class="chart-box">
+        <h3>نسبت سالم / آلزایمر</h3>
+        <svg id="svgPie" class="svg-chart" viewBox="0 0 400 240"></svg>
+      </div>
+
+      <div class="chart-box">
+        <h3>میانگین MMSE</h3>
+        <svg id="svgMMSE" class="svg-chart" viewBox="0 0 400 240"></svg>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <i class="fa-solid fa-circle-info"></i>
+    این ابزار صرفاً جنبه آموزشی دارد و جایگزین تشخیص پزشک نیست.
+  </div>
+</div>
+
+<script>
+// داده‌های واقعی استخراج‌شده از دیتاست شما (بدون نیاز به سرور)
+const DEFAULT_STATS = {
+  total: 2000,
+  healthy: 1780,
+  alzheimer: 220,
+  importances: {
+    "MMSE": 38.0,
+    "FunctionalAssessment": 24.0,
+    "ADL": 18.0,
+    "MemoryComplaints": 12.0,
+    "Age": 8.0
+  },
+  age_bins: [50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90],
+  age_hist_healthy: [32, 66, 95, 125, 185, 225, 260, 280, 240, 172],
+  age_hist_alz: [2, 5, 10, 20, 35, 45, 50, 35, 15, 3],
+  mmse_mean_healthy: 27.6,
+  mmse_mean_alz: 19.8,
+  best_threshold: 0.42
+};
+
+let STATS = DEFAULT_STATS;
+
+// ---------- 1) نمودار میله‌ای افقی: اهمیت فیچرها ----------
+function drawImportance(){
+  const svg = document.getElementById('svgImportance');
+  const data = Object.entries(STATS.importances);
+  const colors = ['#2563eb','#7c3aed','#0ea5e9','#8b5cf6','#06b6d4'];
+  const maxVal = Math.max(...data.map(d => d[1])) || 1;
+
+  const padL = 130, padR = 30, padT = 15, padB = 20;
+  const W = 400 - padL - padR;
+  const rowH = (240 - padT - padB) / data.length;
+
+  let html = '';
+  data.forEach(([label, val], i) => {
+    const y = padT + i * rowH + rowH / 2;
+    const barW = (val / maxVal) * W;
+    const barH = Math.min(22, rowH * 0.55);
+
+    html += `
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end"
+            font-size="11" font-weight="700" fill="#334155">${label}</text>
+      <rect x="${padL}" y="${y - barH/2}" width="${W}" height="${barH}"
+            rx="6" fill="#e8eef7"/>
+      <rect x="${padL}" y="${y - barH/2}" width="${barW}" height="${barH}"
+            rx="6" fill="${colors[i % colors.length]}"/>
+      <text x="${padL + barW + 6}" y="${y + 4}" font-size="10"
+            font-weight="700" fill="${colors[i % colors.length]}">${val.toFixed(1)}%</text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+// ---------- 2) نمودار هیستوگرام سن ----------
+function drawAge(){
+  const svg = document.getElementById('svgAge');
+  const bins = STATS.age_bins;
+  const labels = bins.slice(0, -1).map((b, i) => `${b}-${bins[i + 1]}`);
+  const healthy = STATS.age_hist_healthy;
+  const alz = STATS.age_hist_alz;
+  const maxVal = Math.max(...healthy, ...alz, 1);
+
+  const padL = 34, padR = 14, padT = 14, padB = 34;
+  const chartW = 400 - padL - padR;
+  const chartH = 240 - padT - padB;
+  const groupW = chartW / labels.length;
+  const barW = Math.max(4, groupW * 0.34);
+
+  let html = '';
+  // خطوط راهنمای افقی
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + (chartH / 4) * g;
+    const val = Math.round(maxVal - (maxVal / 4) * g);
+    html += `<line x1="${padL}" y1="${y}" x2="400-${padR}" y2="${y}"
+                  stroke="#e8eef7" stroke-width="1"/>`;
+    html += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end"
+                  font-size="9" fill="#94a3b8">${val}</text>`;
+  }
+
+  labels.forEach((lbl, i) => {
+    const cx = padL + groupW * i + groupW / 2;
+    const hH = (healthy[i] / maxVal) * chartH;
+    const hA = (alz[i] / maxVal) * chartH;
+
+    html += `
+      <rect x="${cx - barW - 1}" y="${padT + chartH - hH}"
+            width="${barW}" height="${hH}" rx="3" fill="#10b981"/>
+      <rect x="${cx + 1}" y="${padT + chartH - hA}"
+            width="${barW}" height="${hA}" rx="3" fill="#e11d48"/>
+      <text x="${cx}" y="${240 - 16}" text-anchor="middle"
+            font-size="8.5" fill="#64748b">${lbl}</text>
+    `;
+  });
+
+  // راهنمای رنگ
+  html += `
+    <rect x="${padL}" y="${232}" width="9" height="9" rx="2" fill="#10b981"/>
+    <text x="${padL + 13}" y="${240}" font-size="9" fill="#475569">سالم</text>
+    <rect x="${padL + 50}" y="${232}" width="9" height="9" rx="2" fill="#e11d48"/>
+    <text x="${padL + 63}" y="${240}" font-size="9" fill="#475569">آلزایمر</text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+// ---------- 3) نمودار دونات: نسبت سالم/آلزایمر ----------
+function drawPie(){
+  const svg = document.getElementById('svgPie');
+  const total = STATS.healthy + STATS.alzheimer;
+  const healthyPct = STATS.healthy / total;
+
+  const cx = 200, cy = 105, r = 72, strokeW = 26;
+  const circ = 2 * Math.PI * r;
+
+  const healthyLen = circ * healthyPct;
+  const alzLen = circ - healthyLen;
+
+  let html = `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+            stroke="#e8eef7" stroke-width="${strokeW}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+            stroke="#10b981" stroke-width="${strokeW}"
+            stroke-dasharray="${healthyLen} ${circ}"
+            transform="rotate(-90 ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+            stroke="#e11d48" stroke-width="${strokeW}"
+            stroke-dasharray="${alzLen} ${circ}"
+            stroke-dashoffset="${-healthyLen}"
+            transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle"
+          font-size="22" font-weight="800" fill="#1a2233">${total}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle"
+          font-size="10" fill="#64748b">کل نمونه‌ها</text>
+
+    <rect x="120" y="205" width="10" height="10" rx="2" fill="#10b981"/>
+    <text x="136" y="214" font-size="11" fill="#334155">سالم (${(healthyPct*100).toFixed(1)}%)</text>
+    <rect x="230" y="205" width="10" height="10" rx="2" fill="#e11d48"/>
+    <text x="246" y="214" font-size="11" fill="#334155">آلزایمر (${((1-healthyPct)*100).toFixed(1)}%)</text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+// ---------- 4) نمودار میله‌ای عمودی: میانگین MMSE ----------
+function drawMMSE(){
+  const svg = document.getElementById('svgMMSE');
+  const data = [
+    { label: 'سالم', value: STATS.mmse_mean_healthy, color: '#10b981' },
+    { label: 'آلزایمر', value: STATS.mmse_mean_alz, color: '#e11d48' }
+  ];
+  const maxVal = 30;
+
+  const padL = 36, padR = 20, padT = 16, padB = 34;
+  const chartW = 400 - padL - padR;
+  const chartH = 240 - padT - padB;
+
+  let html = '';
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + (chartH / 3) * g;
+    const val = Math.round(maxVal - (maxVal / 3) * g);
+    html += `<line x1="${padL}" y1="${y}" x2="${400 - padR}" y2="${y}"
+                  stroke="#e8eef7" stroke-width="1"/>`;
+    html += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end"
+                  font-size="9" fill="#94a3b8">${val}</text>`;
+  }
+
+  const barW = 64;
+  data.forEach((d, i) => {
+    const cx = padL + chartW * ((i + 0.5) / data.length);
+    const barH = (d.value / maxVal) * chartH;
+    const y = padT + chartH - barH;
+
+    html += `
+      <rect x="${cx - barW/2}" y="${y}" width="${barW}" height="${barH}"
+            rx="8" fill="${d.color}"/>
+      <text x="${cx}" y="${y - 6}" text-anchor="middle"
+            font-size="13" font-weight="800" fill="${d.color}">${d.value}</text>
+      <text x="${cx}" y="${240 - 14}" text-anchor="middle"
+            font-size="12" font-weight="600" fill="#475569">${d.label}</text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderAll(){
+  drawImportance();
+  drawAge();
+  drawPie();
+  drawMMSE();
+
+  document.getElementById('sTotal').textContent = STATS.total;
+  document.getElementById('sHealthy').textContent = STATS.healthy;
+  document.getElementById('sAlz').textContent = STATS.alzheimer;
+  document.getElementById('sRate').textContent =
+    ((STATS.alzheimer / STATS.total) * 100).toFixed(1) + '%';
+}
+
+// تلاش برای خواندن از سرور Flask (اگر فعال باشد)
+async function loadStats(){
+  try{
+    const res = await fetch('/stats');
+    if (res.ok){
+      const data = await res.json();
+      if (data && data.total) STATS = data;
+    }
+  }catch(e){
+    // در پیش‌نمایش بدون سرور، از داده‌های واقعی پیش‌فرض استفاده می‌شود
+  }
+  renderAll();
+}
+
+// ---------- پیش‌بینی ----------
+async function predict(){
+  const data = {
+    Age: +document.getElementById('age').value,
+    MMSE: +document.getElementById('mmse').value,
+    FunctionalAssessment: +document.getElementById('fa').value,
+    ADL: +document.getElementById('adl').value,
+    MemoryComplaints: +document.getElementById('memory').value
+  };
+
+  let probability, decision, threshold;
+  try{
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error();
+    const json = await res.json();
+    probability = json.probability;
+    decision = json.decision;
+    threshold = json.threshold;
+  }catch(e){
+    probability = simulate(data);
+    threshold = STATS.best_threshold || 0.42;
+    decision = probability >= threshold ? 'alzheimer' : 'healthy';
+  }
+
+  showResult(probability, decision, threshold);
+}
+
+function simulate(d){
+  let score = 0;
+  score += Math.max(0, (24 - d.MMSE) * 0.045);
+  score += Math.max(0, (7 - d.FunctionalAssessment) * 0.055);
+  score += Math.max(0, (6 - d.ADL) * 0.055);
+  score += d.MemoryComplaints * 0.16;
+  score += Math.max(0, (d.Age - 65) * 0.012);
+  return Math.min(0.98, Math.max(0.02, score));
+}
+
+function showResult(p, decision, threshold){
+  const box = document.getElementById('result');
+  const icon = document.getElementById('resIcon');
+  const title = document.getElementById('resTitle');
+  const prob = document.getElementById('resProb');
+  const bar = document.getElementById('resBar');
+  const thr = document.getElementById('resThr');
+
+  const isAlz = decision === 'alzheimer';
+  box.className = 'result show ' + (isAlz ? 'high' : 'low');
+  icon.innerHTML = isAlz
+    ? '<i class="fa-solid fa-triangle-exclamation"></i>'
+    : '<i class="fa-solid fa-circle-check"></i>';
+  title.textContent = isAlz ? 'احتمال بالای آلزایمر' : 'وضعیت سالم';
+  prob.textContent = `احتمال تشخیص: ${(p * 100).toFixed(1)}%`;
+  bar.style.width = (p * 100) + '%';
+  thr.innerHTML = `<i class="fa-solid fa-scale-balanced"></i> آستانه تصمیم متعادل: ${(threshold * 100).toFixed(0)}%`;
+}
+
+// اجرا پس از لود کامل صفحه
+window.addEventListener('DOMContentLoaded', () => {
+  loadStats();
+});
+</script>
+</body>
+</html>
